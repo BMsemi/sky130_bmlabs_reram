@@ -35,10 +35,15 @@ module sky130_bmlabs_reram__cim32x32 #(
   input  logic        i_Levelsh_enable,
 
   // User clock/reset pins match the LEF boundary and are unused in this model.
+  // For behavioral simulation, connect user_clk to the same clock as wb_clk_i
+  // and user_rst to the same reset as wb_rst_i. These inputs do not control
+  // the model's operation or reset behavior.
   input  logic        user_clk,
   input  logic        user_rst,
 
-  // Both behavioral interfaces and the operation core use the Wishbone clock/reset.
+  // Common clock and reset for BOTH the direct/raw and Wishbone interfaces,
+  // including the shared operation core, regardless of interface_sel.
+  // Drive wb_clk_i and wb_rst_i even when using only the direct/raw interface.
   input  logic        wb_clk_i,
   input  logic        wb_rst_i,
 
