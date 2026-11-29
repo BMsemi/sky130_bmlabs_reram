@@ -10,7 +10,7 @@ routing constraints stay in the chip project repository.
 
 | Cell | Function | Interface | Release state |
 |---|---|---|---|
-| `sky130_bmlabs_reram__cim32x32` | 32 x 32 ReRAM compute-in-memory accelerator | Selectable raw signals or Wishbone, plus analog/test pins | Provisional floorplanning views; not for signoff or tapeout |
+| `sky130_bmlabs_reram__cim32x32` | 32 x 32 ReRAM compute-in-memory accelerator | Selectable raw signals or Wishbone, plus analog/test pins | Supplied black-box GDS/LEF; uncharacterized Liberty; physical validation pending |
 | `sky130_bmlabs_reram__cim32x32wb` | 32 x 32 ReRAM compute-in-memory accelerator | 32-bit Wishbone plus analog/test pins | Released; 1910 x 2010.14 um |
 | `sky130_bmlabs_reram__nvm32x32wb` | 32 x 32 ReRAM non-volatile memory | 32-bit Wishbone plus analog/test pins | Released; 1910 x 2010.14 um |
 
@@ -25,15 +25,31 @@ consumes the IP.
 `sky130_bmlabs_reram__cim32x32wb` and
 `sky130_bmlabs_reram__nvm32x32wb` have complete, cross-checked
 GDS/LEF/Liberty/Verilog releases in this repository. The selectable-interface
-cell has a behavioral model, testbench and Verilog header. Approximate GDS,
-LEF and Liberty placeholders are also provided for early floorplanning and
-file-flow testing only. They are not extracted or characterized views and must
-not be used for LVS, timing signoff, fabrication or tapeout. See
-`doc/RAW_INTERFACE.md` and `doc/IP_CATALOG.md`.
+cell has a behavioral model, testbenches and a matching Verilog header with
+281 expanded pins (276 non-power wires plus five optional supply pins).
+Its GDS/LEF come from the supplied 29 November 2026 black-box package; they
+replace the earlier generated physical placeholders. The Liberty file remains
+an uncharacterized interface shell with `dont_use : true`. Physical validation
+is still pending; these views are not a qualified signoff/tapeout release. See
+[RAW_INTERFACE.md](doc/RAW_INTERFACE.md) and [IP_CATALOG.md](doc/IP_CATALOG.md).
 The X1 command encoding, modeled behavior and simulation limitations are
 documented in `doc/NVM_BEHAVIORAL_MODEL.md`.
 Analog bias pins must connect to analog pads using thick NDR routes; pin widths,
 nominal values and verification requirements are in `doc/ANALOG_ROUTING.md`.
+
+## Selectable-interface clock/reset connections
+
+For `sky130_bmlabs_reram__cim32x32`, set `interface_sel=0` for direct/raw
+operation or `1` for Wishbone. Both modes in the behavioral model use
+`wb_clk_i` and `wb_rst_i`; drive these even in direct-only simulations.
+The `user_clk` and `user_rst` inputs are present to match the LEF but are
+ignored by the behavioral model. For simulation, connect them to the same
+clock and reset as `wb_clk_i` and `wb_rst_i`, respectively.
+
+Use the exact, case-sensitive names `i_cmd_Valid` and
+`i_compute_all_column`. The eleven analog/bias pins and five optional supply
+pins retain their Verilog `inout` declarations. See
+[the connection example and migration table](doc/RAW_INTERFACE.md).
 
 ## Repository layout
 
@@ -74,17 +90,20 @@ Run:
 python3 scripts/check_views.py
 ```
 
-The check enforces each released cell name, fixed 1910 x 2010.14 um boundary,
-required views, cross-view pin sets, LEF macro and GDS structure names. It also
-checks the selectable-interface simulation views, their 274 non-power wires, five
-reference-derived supply pins and the explicit provisional markings on the
-approximate physical placeholders. The scan/test and analog boundary names are
-also checked against the released Wishbone reference. All three interfaces
-require analog pins to be `inout`. The raw-view checks additionally enforce the
-released X1 distributed power geometry, the released X1 met3 geometry for the
-ten shared analog pins, its li1-through-met4 obstruction pattern, and all 258
-ordinary digital plus five scan/test pins on the bottom met2 boundary. The
-raw-only `VCC_SNEAK` access remains provisional, and the cell remains outside
-the qualified physical release set.
+The check validates released-cell identities and interfaces, and checks the
+selectable cell's 62 port declarations / 281 expanded pins across the header,
+behavioral model, LEF and Liberty shell. It preserves the requested distinction:
+the supplied LEF declares analog/supply pins as INPUT, while Verilog and Liberty
+retain inout. The validator also compares GDS labels and pin geometry against
+the supplied LEF; it does not assume the former synthetic placement or X1
+geometry. Known physical discrepancies remain errors rather than being waived.
+See [the current physical-view limitations](doc/RAW_INTERFACE.md#physical-views-and-open-validation-items).
 
+Refresh only the uncharacterized Liberty shell after a header change:
+
+```sh
+python3 scripts/generate_provisional_raw_views.py --liberty-only
+```
+
+The generator refuses to overwrite the supplied black-box GDS/LEF.
 See `CHANGELOG.md` for repository changes.

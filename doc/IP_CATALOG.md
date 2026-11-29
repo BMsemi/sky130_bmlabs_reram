@@ -2,13 +2,13 @@
 
 | Product | Open-PDK cell name | Capability | Interface | Release state |
 |---|---|---|---|---|
-| X2 | `sky130_bmlabs_reram__cim32x32` | program/read plus compute-in-memory dot product | selectable raw signals or Wishbone, plus analog/test pins | Provisional floorplanning views; not signoff-qualified |
+| X2 | `sky130_bmlabs_reram__cim32x32` | program/read plus compute-in-memory dot product | selectable raw signals or Wishbone, plus analog/test pins | Supplied black-box GDS/LEF; uncharacterized Liberty; validation pending |
 | X2 | `sky130_bmlabs_reram__cim32x32wb` | program/read plus compute-in-memory dot product | Wishbone | Physical release available |
 | X1 | `sky130_bmlabs_reram__nvm32x32wb` | non-volatile program/read | Wishbone | Physical release available |
 
-The names describe capability and interface, not the consuming project. A row
-marked provisional may be used to exercise a floorplanning or file-loading
-flow, but it is not an available signoff hard macro. It must be replaced by
-GDS, LEF and Liberty views generated from and characterized against the actual
-selectable-interface implementation before LVS, timing signoff, fabrication or
-tapeout.
+The names describe capability and interface, not the consuming project.
+The selectable-interface macro has 281 LEF pins and a matching behavioral/header
+interface. Its supplied GDS labels both dead-time pin rectangles as bit 0,
+leaving bit 1 unlabeled; its Liberty shell is not characterized. It is not a
+signoff hard macro. See [RAW_INTERFACE.md](RAW_INTERFACE.md) for current names,
+shared behavioral clock/reset wiring and the physical release gate.

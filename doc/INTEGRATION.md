@@ -45,9 +45,14 @@ Both boundaries are 1910 x 2010.14 um.
 
 `sky130_bmlabs_reram__cim32x32` provides behavioral simulation and interface
 views for selectable direct/raw and Wishbone operation. Set `interface_sel` to
-`0` for the direct/raw stream or `1` for Wishbone. Its approximate GDS, LEF and Liberty files
-may be referenced only for early floorplanning and file-flow testing. They are
-synthetic, uncharacterized and unsuitable for LVS, signoff or tapeout. See
+`0` for the direct/raw stream or `1` for Wishbone. In the behavioral model,
+both modes use `wb_clk_i` and `wb_rst_i`. The unused `user_clk` and
+`user_rst` inputs may share those same clock/reset nets in simulation.
+Use the exact names `i_cmd_Valid` and `i_compute_all_column`.
+
+Its supplied black-box GDS/LEF replace the earlier synthetic placeholders.
+The Liberty shell is still uncharacterized, and physical validation remains
+open. The views are not signoff/tapeout qualified. See
 `RAW_INTERFACE.md` for its release gate and `POWER_PINS.md` before connecting
 the supply pins. Its analog and scan/test boundary names match the released X2
 Wishbone reference, but the behavioral model does not simulate analog

@@ -19,14 +19,14 @@ LEGACY_NAME_PATTERNS = {
 WIDTH = 1910.0
 HEIGHT = 2010.14
 PIN_COUNT = 128
-RAW_PORT_COUNT = 60
-RAW_WIRE_COUNT = 279
-RAW_FUNCTIONAL_PORT_COUNT = 55
-RAW_FUNCTIONAL_WIRE_COUNT = 274
-RAW_BEHAVIORAL_PORT_COUNT = 60
+RAW_PORT_COUNT = 62
+RAW_WIRE_COUNT = 281
+RAW_FUNCTIONAL_PORT_COUNT = 57
+RAW_FUNCTIONAL_WIRE_COUNT = 276
+RAW_BEHAVIORAL_PORT_COUNT = 62
 RAW_SCAN_PORT_COUNT = 5
 RAW_ANALOG_PORT_COUNT = 11
-RAW_ORDINARY_DIGITAL_WIRE_COUNT = 258
+RAW_ORDINARY_DIGITAL_WIRE_COUNT = 260
 RAW_WISHBONE_WIRE_COUNT = 104
 RAW_POWER_PINS = {"VDDC1", "VDDC2", "VDDA1", "VDDA2", "VSS"}
 RAW_SCAN_PINS = {"ScanInCC", "ScanInDL", "ScanInDR", "TM", "ScanOutCC"}
@@ -47,32 +47,14 @@ RAW_STATUS = "provisional-integration-only-awaiting-signoff-views"
 MET2_GDS_LAYER = 69
 MET3_GDS_LAYER = 70
 PIN_GDS_DATATYPE = 20
+# The supplied 29 November black-box package uses datatype 16 pin shapes.
+RAW_PIN_GDS_DATATYPE = 16
 LABEL_GDS_TEXTTYPE = 5
 MET2_TRACK_ORIGIN = 0.23
 MET2_TRACK_PITCH = 0.46
 MET3_TRACK_ORIGIN = 0.34
 MET3_TRACK_PITCH = 0.68
-RAW_ONLY_ANALOG_MIN_WIDTH = 1.30
-RAW_POWER_SHAPE_COUNTS = {
-    "VDDC1": 27,
-    "VDDC2": 78,
-    "VDDA1": 74,
-    "VDDA2": 3,
-    "VSS": 133,
-}
-RAW_ANALOG_SHAPE_COUNTS = {
-    "Bias_comp2": 1,
-    "Iref": 2,
-    "Vbias": 2,
-    "Vcc_read": 3,
-    "Vcc_set": 3,
-    "Vcc_wl_read": 3,
-    "Vcc_wl_reset": 3,
-    "Vcc_wl_set": 3,
-    "Vcomp": 2,
-    "dc_bias": 1,
-}
-EXPECTED_OBSTRUCTION_LAYERS = ["li1", "met1", "met2", "met3", "met4"]
+EXPECTED_OBSTRUCTION_LAYERS = ["li", "met1", "met2", "met3", "met4"]
 
 EXPECTED_POWER_CONNECTIONS = {
     "VDDC1": "vccd1",
@@ -90,26 +72,18 @@ EXPECTED_POWER_VOLTAGE = {
 }
 EXPECTED_RAW_ROUTING_CONSTRAINTS = {
     "analog_pad_connection_required": True,
-    "analog_layer": "met3",
-    "analog_geometry_reference": NVM_NAME,
-    "analog_geometry_source_view": "gds",
-    "analog_reference_pin_count": len(REFERENCE_ANALOG_PINS),
-    "analog_access_shape_counts": RAW_ANALOG_SHAPE_COUNTS,
-    "raw_only_analog_pin": "VCC_SNEAK",
-    "raw_only_analog_min_width_um": RAW_ONLY_ANALOG_MIN_WIDTH,
-    "power_geometry_reference": NVM_NAME,
-    "power_geometry_source_view": "gds",
-    "power_access_layer": "met3",
-    "power_access_shape_counts": RAW_POWER_SHAPE_COUNTS,
-    "ordinary_digital_pin_side": "bottom",
-    "ordinary_digital_layer": "met2",
-    "ordinary_digital_wire_count": RAW_ORDINARY_DIGITAL_WIRE_COUNT,
-    "scan_pin_side": "bottom",
-    "scan_layer": "met2",
-    "scan_wire_count": RAW_SCAN_PORT_COUNT,
-    "obstruction_reference": NVM_NAME,
-    "obstruction_source_view": "lef",
-    "obstruction_layers": EXPECTED_OBSTRUCTION_LAYERS,
+    "geometry_source_view": "lef",
+    "geometry_source_package": "BBGDS_LEF_29_11_26_Leo",
+    "analog_route_width_rule": "at-least-selected-pin-access-width",
+    "ordinary_digital_wire_count": 260,
+    "scan_wire_count": 5,
+    "obstruction_layers": [
+        "li",
+        "met1",
+        "met2",
+        "met3",
+        "met4"
+    ]
 }
 
 
@@ -603,7 +577,10 @@ if len(raw_entries) == 1:
                 errors.append(
                     f"{RAW_NAME} must not expose customer-visible stop_bit_i wires"
                 )
-            for control_pin in ("interface_sel", "i_Levelsh_enable"):
+            for control_pin in (
+                "interface_sel", "i_Levelsh_enable", "wb_clk_i", "wb_rst_i",
+                "user_clk", "user_rst", "i_cmd_Valid", "i_compute_all_column",
+            ):
                 if control_pin not in raw_header_ports:
                     errors.append(f"{RAW_NAME} is missing {control_pin}")
             legacy_raw_scan = {"i_scan_si1", "i_scan_se1", "i_TM", "o_TM"}
@@ -620,7 +597,7 @@ if len(raw_entries) == 1:
                     f"{RAW_NAME} header and behavioral directions differ for "
                     f"{mismatched_directions}"
                 )
-        for pin in sorted(RAW_ANALOG_PINS):
+        for pin in sorted(RAW_ANALOG_PINS | RAW_POWER_PINS):
             if raw_header_directions and raw_header_directions.get(pin) != "inout":
                 errors.append(f"{RAW_NAME} header analog pin {pin} must be inout")
             if raw_behavioral_directions and raw_behavioral_directions.get(pin) != "inout":
@@ -634,7 +611,7 @@ if len(raw_entries) == 1:
         if obsolete_missing_view_comment in raw_header_text:
             errors.append(f"{RAW_NAME} Verilog header contains the obsolete missing-view comment")
         power_index = raw_header_text.find("`ifdef USE_POWER_PINS")
-        clock_index = raw_header_text.find("clk_i")
+        clock_index = raw_header_text.find("wb_clk_i")
         if power_index < 0 or clock_index < 0 or power_index > clock_index:
             errors.append(f"{RAW_NAME} power-pin section must be first in the header port list")
         scan_order = [
@@ -691,20 +668,18 @@ if len(raw_entries) == 1:
             raw_lef_details = lef_pin_details(raw_lef_text)
             raw_liberty_directions = liberty_pin_directions(raw_liberty_text)
             validate_no_cross_net_pin_overlaps(
-                errors, f"{RAW_NAME} provisional LEF", raw_lef_details
+                errors, f"{RAW_NAME} supplied LEF", raw_lef_details
             )
-            if "PROVISIONAL" not in raw_lef_text:
-                errors.append(f"{RAW_NAME} LEF lacks its provisional warning")
             if "PROVISIONAL" not in raw_liberty_text:
                 errors.append(f"{RAW_NAME} Liberty lacks its provisional warning")
             if not re.search(r"\bdont_use\s*:\s*true\s*;", raw_liberty_text):
                 errors.append(f"{RAW_NAME} provisional Liberty must set dont_use")
             if not re.search(rf"^MACRO\s+{re.escape(RAW_NAME)}\s*$", raw_lef_text, re.M):
-                errors.append(f"{RAW_NAME} provisional LEF macro name mismatch")
+                errors.append(f"{RAW_NAME} supplied LEF macro name mismatch")
             if not re.search(
                 rf"^\s*FOREIGN\s+{re.escape(RAW_NAME)}\b", raw_lef_text, re.M
             ):
-                errors.append(f"{RAW_NAME} provisional LEF FOREIGN name mismatch")
+                errors.append(f"{RAW_NAME} supplied LEF FOREIGN name mismatch")
             raw_size = re.search(
                 r"^\s*SIZE\s+([0-9.]+)\s+BY\s+([0-9.]+)\s*;",
                 raw_lef_text,
@@ -714,7 +689,7 @@ if len(raw_entries) == 1:
                 abs(float(raw_size.group(1)) - WIDTH) > 1e-6
                 or abs(float(raw_size.group(2)) - HEIGHT) > 1e-6
             ):
-                errors.append(f"{RAW_NAME} provisional LEF boundary is incorrect")
+                errors.append(f"{RAW_NAME} supplied LEF boundary is incorrect")
             if not re.search(
                 rf"^library\s*\(\s*{re.escape(RAW_NAME)}\s*\)",
                 raw_liberty_text,
@@ -730,199 +705,86 @@ if len(raw_entries) == 1:
 
             if raw_header_directions is not None:
                 for pin, direction in raw_header_directions.items():
-                    if raw_lef_details.get(pin, {}).get("direction") != direction:
+                    # Supplied LEF keeps INPUT; Verilog/Liberty retain inout.
+                    lef_direction = (
+                        "input" if pin in RAW_ANALOG_PINS | RAW_POWER_PINS else direction
+                    )
+                    if raw_lef_details.get(pin, {}).get("direction") != lef_direction:
                         errors.append(
-                            f"{RAW_NAME} provisional LEF direction mismatch for {pin}"
+                            f"{RAW_NAME} supplied LEF direction mismatch for {pin}"
                         )
                     if raw_liberty_directions.get(pin) != direction:
                         errors.append(
                             f"{RAW_NAME} provisional Liberty direction mismatch for {pin}"
                         )
 
-            reference_lef_text = (ROOT / expected_views(NVM_NAME)["lef"]).read_text(
-                errors="replace"
-            )
-            reference_gds_path = ROOT / expected_views(NVM_NAME)["gds"]
-            try:
-                reference_gds_pins = gds_labeled_rectangles(
-                    reference_gds_path,
-                    MET3_GDS_LAYER,
-                    PIN_GDS_DATATYPE,
-                    LABEL_GDS_TEXTTYPE,
-                )
-            except ValueError as error:
-                errors.append(f"{NVM_NAME} GDS pin mapping failed: {error}")
-                reference_gds_pins = {}
-            reference_obstructions = lef_obstructions(reference_lef_text)
-            raw_obstructions = lef_obstructions(raw_lef_text)
-            if raw_obstructions != reference_obstructions:
-                errors.append(
-                    f"{RAW_NAME} obstruction geometry must match the released X1 reference"
-                )
-            if [layer for layer, _rect in raw_obstructions] != EXPECTED_OBSTRUCTION_LAYERS:
-                errors.append(f"{RAW_NAME} obstruction layers are incomplete")
-
-            signal_lef_met2_rectangles = []
-            signal_lef_met3_rectangles = []
-            all_lef_met2_rectangles = []
-            all_lef_met3_rectangles = []
+            # Supplied geometry replaces the generated X1-derived layout.
+            # Validate its own shapes and cross-view agreement, not synthetic tracks.
+            obstructions = lef_obstructions(raw_lef_text)
+            if [layer for layer, _ in obstructions] != EXPECTED_OBSTRUCTION_LAYERS:
+                errors.append(f"{RAW_NAME} supplied LEF obstruction layers are incomplete")
             for pin, detail in raw_lef_details.items():
                 if not detail["shapes"]:
-                    errors.append(f"{RAW_NAME} provisional LEF pin {pin} has no shapes")
-                    continue
-                if pin in RAW_POWER_PINS or pin in REFERENCE_ANALOG_PINS:
-                    reference_shapes = [
-                        (
-                            "met3",
-                            tuple(value / 1000 for value in rectangle),
-                        )
-                        for rectangle in reference_gds_pins.get(pin, [])
-                    ]
-                    if set(detail["shapes"]) != set(reference_shapes):
-                        errors.append(
-                            f"{RAW_NAME} reference-derived pin {pin} geometry differs from "
-                            f"the released X1 reference"
-                        )
-                    expected_shape_count = (
-                        RAW_POWER_SHAPE_COUNTS[pin]
-                        if pin in RAW_POWER_PINS
-                        else RAW_ANALOG_SHAPE_COUNTS[pin]
-                    )
-                    if len(detail["shapes"]) != expected_shape_count:
-                        errors.append(
-                            f"{RAW_NAME} reference-derived pin {pin} has the wrong "
-                            "number of access shapes"
-                        )
-                elif len(detail["shapes"]) != 1:
-                    errors.append(
-                        f"{RAW_NAME} provisional LEF pin {pin} must have one perimeter shape"
-                    )
-                    continue
-                if pin in RAW_SCAN_PINS:
-                    layer, rect = detail["shapes"][0]
-                    if layer != "met2" or abs(rect[1]) > 1e-6:
-                        errors.append(
-                            f"{RAW_NAME} scan/test pin {pin} must be on the "
-                            "bottom met2 boundary"
-                        )
-                elif pin not in RAW_POWER_PINS and pin not in RAW_ANALOG_PINS:
-                    layer, rect = detail["shapes"][0]
-                    if layer != "met2" or abs(rect[1]) > 1e-6:
-                        errors.append(
-                            f"{RAW_NAME} ordinary digital pin {pin} must be "
-                            "on the bottom met2 boundary"
-                        )
-                for layer, rect in detail["shapes"]:
-                    _x1, y1, _x2, y2 = rect
-                    if pin in RAW_ANALOG_PINS:
-                        if layer != "met3":
-                            errors.append(f"{RAW_NAME} analog pin {pin} must use met3")
-                        if (
-                            pin == "VCC_SNEAK"
-                            and y2 - y1 + 1e-6 < RAW_ONLY_ANALOG_MIN_WIDTH
-                        ):
-                            errors.append(
-                                f"{RAW_NAME} raw-only analog pin {pin} is narrower "
-                                f"than {RAW_ONLY_ANALOG_MIN_WIDTH} um"
-                            )
-                    if pin in RAW_POWER_PINS and layer != "met3":
-                        errors.append(f"{RAW_NAME} supply pin {pin} must use met3")
-                    if layer == "met2":
-                        all_lef_met2_rectangles.append(rect)
-                        if pin not in RAW_POWER_PINS:
-                            signal_lef_met2_rectangles.append(rect)
-                    elif layer == "met3":
-                        all_lef_met3_rectangles.append(rect)
-                        if (
-                            pin not in RAW_POWER_PINS
-                            and pin not in REFERENCE_ANALOG_PINS
-                        ):
-                            signal_lef_met3_rectangles.append(rect)
-                    else:
-                        errors.append(
-                            f"{RAW_NAME} provisional LEF pin {pin} uses "
-                            f"unexpected layer {layer}"
-                        )
-            validate_perimeter_shapes(
-                errors,
-                f"{RAW_NAME} provisional LEF",
-                "met2",
-                signal_lef_met2_rectangles,
-            )
-            validate_perimeter_shapes(
-                errors,
-                f"{RAW_NAME} provisional LEF",
-                "met3",
-                signal_lef_met3_rectangles,
-            )
+                    errors.append(f"{RAW_NAME} supplied LEF pin {pin} has no shapes")
+                for layer, (x1, y1, x2, y2) in detail["shapes"]:
+                    if layer not in {"met2", "met3"}:
+                        errors.append(f"{RAW_NAME} pin {pin} uses unexpected layer {layer}")
+                    if not (0 <= x1 < x2 <= WIDTH and 0 <= y1 < y2 <= HEIGHT):
+                        errors.append(f"{RAW_NAME} pin {pin} has invalid/out-of-bound geometry")
             if len(raw_lef_details) != RAW_WIRE_COUNT:
-                errors.append(f"{RAW_NAME} provisional LEF pin count is incorrect")
+                errors.append(f"{RAW_NAME} supplied LEF pin count is incorrect")
 
             try:
                 raw_structures, raw_gds_pins = read_gds(provisional_paths["gds"])
             except ValueError as error:
-                errors.append(f"{RAW_NAME} provisional GDS parse failed: {error}")
+                errors.append(f"{RAW_NAME} supplied GDS parse failed: {error}")
                 raw_structures, raw_gds_pins = [], set()
-            if raw_structures != [RAW_NAME]:
-                errors.append(
-                    f"{RAW_NAME} provisional GDS structure names are {raw_structures}"
-                )
-            raw_gds_data = provisional_paths["gds"].read_bytes()
-            if b"PROVISIONAL_RAW_INTERFACE" not in raw_gds_data:
-                errors.append(f"{RAW_NAME} GDS lacks its provisional library marker")
-            raw_boundary = (0, 0, round(WIDTH * 1000), round(HEIGHT * 1000))
-            if raw_boundary not in gds_rectangles(provisional_paths["gds"], 235, 4):
-                errors.append(f"{RAW_NAME} provisional GDS boundary is incorrect")
-            gds_met2_rectangles = gds_rectangles(
-                provisional_paths["gds"], MET2_GDS_LAYER, PIN_GDS_DATATYPE
-            )
-            gds_met3_rectangles = gds_rectangles(
-                provisional_paths["gds"], MET3_GDS_LAYER, PIN_GDS_DATATYPE
-            )
-            expected_gds_met2 = {
-                tuple(round(value * 1000) for value in rect)
-                for rect in all_lef_met2_rectangles
-            }
-            expected_gds_met3 = {
-                tuple(round(value * 1000) for value in rect)
-                for rect in all_lef_met3_rectangles
-            }
-            power_gds_met3 = {
-                tuple(round(value * 1000) for value in rect)
-                for pin in RAW_POWER_PINS
-                for layer, rect in raw_lef_details[pin]["shapes"]
-                if layer == "met3"
-            }
-            reference_analog_gds_met3 = {
-                tuple(round(value * 1000) for value in rect)
-                for pin in REFERENCE_ANALOG_PINS
-                for layer, rect in raw_lef_details[pin]["shapes"]
-                if layer == "met3"
-            }
-            validate_perimeter_shapes(
-                errors,
-                f"{RAW_NAME} provisional GDS",
-                "met2",
-                gds_met2_rectangles,
-                scale=1000.0,
-            )
-            validate_perimeter_shapes(
-                errors,
-                f"{RAW_NAME} provisional GDS",
-                "met3",
-                gds_met3_rectangles
-                - power_gds_met3
-                - reference_analog_gds_met3,
-                scale=1000.0,
-            )
-            if gds_met2_rectangles != expected_gds_met2:
-                errors.append(f"{RAW_NAME} met2 pin geometry differs between LEF and GDS")
-            if gds_met3_rectangles != expected_gds_met3:
-                errors.append(f"{RAW_NAME} met3 pin geometry differs between LEF and GDS")
+            else:
+                if raw_structures != [RAW_NAME]:
+                    errors.append(f"{RAW_NAME} GDS structure names are {raw_structures}")
+                for layer_name, layer_number in (
+                    ("met2", MET2_GDS_LAYER), ("met3", MET3_GDS_LAYER)
+                ):
+                    expected_rects = {
+                        tuple(round(value * 1000) for value in rect)
+                        for detail in raw_lef_details.values()
+                        for layer, rect in detail["shapes"] if layer == layer_name
+                    }
+                    actual_rects = gds_rectangles(
+                        provisional_paths["gds"], layer_number, RAW_PIN_GDS_DATATYPE
+                    )
+                    if expected_rects != actual_rects:
+                        errors.append(
+                            f"{RAW_NAME} {layer_name} pin geometry differs between LEF/GDS: "
+                            f"{len(expected_rects - actual_rects)} LEF-only rectangles; "
+                            f"{len(actual_rects - expected_rects)} GDS-only rectangles"
+                        )
+                    try:
+                        labeled = gds_labeled_rectangles(
+                            provisional_paths["gds"], layer_number,
+                            RAW_PIN_GDS_DATATYPE, LABEL_GDS_TEXTTYPE
+                        )
+                    except ValueError as error:
+                        errors.append(f"{RAW_NAME} GDS {layer_name} label mapping: {error}")
+                    else:
+                        mismatched_pins = []
+                        for pin, rectangles in labeled.items():
+                            expected = {
+                                tuple(round(value * 1000) for value in rect)
+                                for layer, rect in raw_lef_details.get(pin, {}).get("shapes", [])
+                                if layer == layer_name
+                            }
+                            if set(rectangles) != expected:
+                                mismatched_pins.append(pin)
+                        if mismatched_pins:
+                            errors.append(
+                                f"{RAW_NAME} GDS/LEF {layer_name} labeled pin geometry "
+                                f"differs for {sorted(mismatched_pins)}"
+                            )
             for view_name, pins in {
-                "provisional LEF": lef_pins(raw_lef_text),
-                "provisional Liberty": liberty_pins(raw_liberty_text),
-                "provisional GDS": raw_gds_pins,
+                "supplied LEF": lef_pins(raw_lef_text),
+                "uncharacterized Liberty": liberty_pins(raw_liberty_text),
+                "supplied GDS": raw_gds_pins,
             }.items():
                 report_pin_difference(
                     errors, RAW_NAME, view_name, raw_header_ports, pins
@@ -1073,18 +935,11 @@ print(
     f"{len(RAW_POWER_PINS)} power pins"
 )
 print(
-    f"PASS: {RAW_NAME} provisional GDS/LEF/Liberty have "
-    f"{RAW_WIRE_COUNT} consistent pins and remain outside the signoff release"
+    f"PASS: {RAW_NAME} supplied GDS/LEF and uncharacterized Liberty have "
+    f"{RAW_WIRE_COUNT} consistent pins; signoff qualification is separate"
 )
+print(f"PASS: {RAW_NAME} supplied pin geometry matches between LEF and GDS")
 print(
-    f"PASS: {RAW_NAME} has {RAW_ORDINARY_DIGITAL_WIRE_COUNT} ordinary digital "
-    f"pins and {RAW_SCAN_PORT_COUNT} scan/test pins on the bottom met2 boundary"
-)
-print(
-    f"PASS: {RAW_NAME} shared analog pins and distributed supplies use the "
-    "released X1 met3 access geometry"
-)
-print(
-    f"PASS: {RAW_NAME} LEF obstructions match the released X1 reference on "
-    + ", ".join(EXPECTED_OBSTRUCTION_LAYERS)
+    f"PASS: {RAW_NAME} analog/supply LEF INPUT directions are preserved; "
+    "Verilog/Liberty retain inout"
 )

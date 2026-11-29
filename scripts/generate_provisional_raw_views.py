@@ -9,6 +9,7 @@ and file-flow testing; they are not valid for LVS, timing signoff, fabrication
 or tapeout.
 """
 
+import argparse
 import re
 import struct
 from datetime import datetime
@@ -543,12 +544,29 @@ def write_gds(ports, geometry):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--liberty-only", action="store_true",
+        help="refresh the uncharacterized Liberty shell without touching GDS/LEF",
+    )
+    args = parser.parse_args()
+    if not args.liberty_only:
+        current_lef = ROOT / "lef" / f"{NAME}.lef"
+        if current_lef.exists() and "PROVISIONAL" not in current_lef.read_text():
+            parser.error(
+                "refusing to overwrite the supplied black-box GDS/LEF; "
+                "use --liberty-only to refresh the interface shell"
+            )
     ports = module_ports()
     names = [name for name, _direction in ports]
-    if len(names) != 279 or len(set(names)) != 279:
-        raise RuntimeError(f"expected 279 unique expanded pins, found {len(set(names))}")
+    if len(names) != 281 or len(set(names)) != 281:
+        raise RuntimeError(f"expected 281 unique expanded pins, found {len(set(names))}")
     if not POWER_PINS.issubset(names):
         raise RuntimeError("the expected reference-derived power pins are missing")
+    if args.liberty_only:
+        write_liberty(ports)
+        print(f"Generated uncharacterized Liberty shell for {NAME}: {len(ports)} pins")
+        return
     power_shapes = reference_pin_shapes(POWER_PINS, EXPECTED_POWER_SHAPE_COUNTS)
     analog_shapes = reference_pin_shapes(
         REFERENCE_ANALOG_PINS, EXPECTED_ANALOG_SHAPE_COUNTS

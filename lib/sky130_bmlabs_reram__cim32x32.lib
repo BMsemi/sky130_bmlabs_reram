@@ -58,17 +58,27 @@ library (sky130_bmlabs_reram__cim32x32) {
       capacitance : 0.01;
       max_transition : 0.50;
     }
-    pin (clk_i) {
+    pin (user_clk) {
       direction : input;
       capacitance : 0.01;
       max_transition : 0.50;
     }
-    pin (rst_i) {
+    pin (user_rst) {
       direction : input;
       capacitance : 0.01;
       max_transition : 0.50;
     }
-    pin (i_cmd_valid) {
+    pin (wb_clk_i) {
+      direction : input;
+      capacitance : 0.01;
+      max_transition : 0.50;
+    }
+    pin (wb_rst_i) {
+      direction : input;
+      capacitance : 0.01;
+      max_transition : 0.50;
+    }
+    pin (i_cmd_Valid) {
       direction : input;
       capacitance : 0.01;
       max_transition : 0.50;
@@ -182,7 +192,7 @@ library (sky130_bmlabs_reram__cim32x32) {
       capacitance : 0.01;
       max_transition : 0.50;
     }
-    pin (i_compute_all_columns) {
+    pin (i_compute_all_column) {
       direction : input;
       capacitance : 0.01;
       max_transition : 0.50;

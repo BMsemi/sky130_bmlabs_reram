@@ -78,53 +78,22 @@
       "product": "Neuromorphic X2",
       "interface": "selectable-raw-signals-or-wishbone32",
       "status": "provisional-integration-only-awaiting-signoff-views",
-      "interface_ports": 60,
-      "interface_wires": 279,
-      "functional_ports": 55,
-      "functional_wires": 274,
+      "interface_ports": 62,
+      "interface_wires": 281,
+      "functional_ports": 57,
+      "functional_wires": 276,
       "reference_scan_ports": 5,
       "reference_analog_ports": 11,
       "optional_power_ports": 5,
       "physical_routing_constraints": {
         "analog_pad_connection_required": true,
-        "analog_layer": "met3",
-        "analog_geometry_reference": "sky130_bmlabs_reram__nvm32x32wb",
-        "analog_geometry_source_view": "gds",
-        "analog_reference_pin_count": 10,
-        "analog_access_shape_counts": {
-          "Bias_comp2": 1,
-          "Iref": 2,
-          "Vbias": 2,
-          "Vcc_read": 3,
-          "Vcc_set": 3,
-          "Vcc_wl_read": 3,
-          "Vcc_wl_reset": 3,
-          "Vcc_wl_set": 3,
-          "Vcomp": 2,
-          "dc_bias": 1
-        },
-        "raw_only_analog_pin": "VCC_SNEAK",
-        "raw_only_analog_min_width_um": 1.3,
-        "power_geometry_reference": "sky130_bmlabs_reram__nvm32x32wb",
-        "power_geometry_source_view": "gds",
-        "power_access_layer": "met3",
-        "power_access_shape_counts": {
-          "VDDC1": 27,
-          "VDDC2": 78,
-          "VDDA1": 74,
-          "VDDA2": 3,
-          "VSS": 133
-        },
-        "ordinary_digital_pin_side": "bottom",
-        "ordinary_digital_layer": "met2",
-        "ordinary_digital_wire_count": 258,
-        "scan_pin_side": "bottom",
-        "scan_layer": "met2",
+        "geometry_source_view": "lef",
+        "geometry_source_package": "BBGDS_LEF_29_11_26_Leo",
+        "analog_route_width_rule": "at-least-selected-pin-access-width",
+        "ordinary_digital_wire_count": 260,
         "scan_wire_count": 5,
-        "obstruction_reference": "sky130_bmlabs_reram__nvm32x32wb",
-        "obstruction_source_view": "lef",
         "obstruction_layers": [
-          "li1",
+          "li",
           "met1",
           "met2",
           "met3",
@@ -154,6 +123,28 @@
         "gds": "gds/sky130_bmlabs_reram__cim32x32.gds",
         "lef": "lef/sky130_bmlabs_reram__cim32x32.lef",
         "liberty": "lib/sky130_bmlabs_reram__cim32x32.lib"
+      },
+      "behavioral_clock_reset": {
+        "common_clock": "wb_clk_i",
+        "common_reset": "wb_rst_i",
+        "unused_inputs": [
+          "user_clk",
+          "user_rst"
+        ],
+        "simulation_connections": {
+          "user_clk": "wb_clk_i",
+          "user_rst": "wb_rst_i"
+        }
+      },
+      "physical_view_source": {
+        "package": "BBGDS_LEF_29_11_26_Leo",
+        "date": "2026-11-29",
+        "type": "supplied-black-box",
+        "known_issues": [
+          "GDS pin label i_tdc_dead_time[1] missing",
+          "Both dead-time GDS rectangles are labeled i_tdc_dead_time[0]; pin rectangle sets match LEF",
+          "LEF analog/supply INPUT directions and supply USE classifications retained"
+        ]
       }
     }
   ]

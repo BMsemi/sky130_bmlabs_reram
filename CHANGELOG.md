@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- Aligned the selectable CIM header, uncharacterized Liberty shell, manifest and
+  documentation with the supplied 281-pin LEF and updated behavioral model.
+  Both behavioral interfaces use `wb_clk_i`/`wb_rst_i`; `user_clk`/`user_rst`
+  are unused compatibility inputs that may share those nets in simulation.
+  The command names are `i_cmd_Valid` and `i_compute_all_column`. All eleven
+  analog/bias and five optional supply Verilog inouts remain unchanged.
+- Documented the supplied 29 November black-box GDS/LEF as replacements for the
+  generated placeholders, including the outstanding `i_tdc_dead_time[1]` GDS
+  label: both dead-time rectangles carry the bit-0 label. Datatype-16 pin
+  rectangle sets match the LEF. Updated validation for the supplied
+  package without waiving these physical failures. Protected the physical views
+  from the placeholder generator and added `--liberty-only` regeneration.
+
 - Removed the customer-visible `stop_bit_i[31:0]` bus from the selectable X2
   interface. The behavioral model now generates the analog/TDC stop response
   internally by applying the selected bitline mask 240 ns after ramp assertion.

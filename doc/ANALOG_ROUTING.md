@@ -27,13 +27,11 @@ substitutes for `VDDC1`, `VDDC2`, `VDDA1`, `VDDA2` or `VSS`.
 
 ## Pin and route geometry
 
-For the ten shared analog pins, the provisional
-`sky130_bmlabs_reram__cim32x32` LEF/GDS copies the exact met3 access rectangles
-from the released `Neuromorphic_X1_wb.gds` reference, checked into this
-repository as `sky130_bmlabs_reram__nvm32x32wb.gds`. Pins with more than one
-reference rectangle retain every access shape. The X2-only `VCC_SNEAK` pin is
-absent from that reference and retains its provisional 1.30 um-wide met3
-access. The chip-level route from each pin to its analog pad must use an NDR at
+The selectable-interface `sky130_bmlabs_reram__cim32x32` now uses the
+supplied 29 November 2026 black-box GDS/LEF. Read the current LEF for each pin's
+layer, width and access rectangles; the earlier generated X1-reference shape
+counts and synthetic `VCC_SNEAK` placement no longer describe this package.
+The chip-level route from each pin to its analog pad must use an NDR at
 least as wide as the selected macro access; wider routing may be used when
 current, IR-drop or noise analysis requires it. Do not allow the detailed
 router to neck an analog connection down to the default digital signal width.
@@ -47,14 +45,12 @@ spacing, shielding and via arrays. The chip project owns the pad assignment,
 NDR definition and route constraints because those depend on placement and the
 number of macro instances.
 
-The provisional selectable-interface views reuse the distributed met3 power-access
-geometry from the supplied X1 Wishbone GDS, checked into this repository as
-`sky130_bmlabs_reram__nvm32x32wb.gds`: 27 shapes for `VDDC1`, 78 for `VDDC2`,
-74 for `VDDA1`, 3 for `VDDA2` and 133 for `VSS`. Connect each network to the
-matching PDN domain described in `POWER_PINS.md`; do not merge the numbered
+For the selectable-interface macro, use the supply access shapes in its current
+LEF rather than the former generated X1 shape counts. Connect each network to
+the matching PDN domain described in `POWER_PINS.md`; do not merge the numbered
 supply domains. `VSS` is the common digital and analog ground.
 
-These access-shape counts alone do not prove that the power network is
+Access geometry alone does not prove that the power network is
 electrically sufficient. The macro owner must confirm internal connectivity
 and current capacity, and the chip integrator must run extracted IR-drop and
 electromigration analysis for the actual activity and number of instances.
@@ -68,4 +64,5 @@ Before signoff, verify that:
 3. all routes and via arrays pass DRC and extraction;
 4. voltage drop, current capacity, coupling noise and startup sequencing meet
    the macro-owner limits; and
-5. the final extracted GDS/LEF replaces the provisional selectable-interface views.
+5. the supplied black-box views' open dead-time label and supply-classification
+   issues are resolved and the final physical views are approved for signoff.

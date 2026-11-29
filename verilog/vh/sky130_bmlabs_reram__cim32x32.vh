@@ -17,19 +17,25 @@ module sky130_bmlabs_reram__cim32x32 (
   input  wire         interface_sel,
   input  wire         i_Levelsh_enable,
 
-  // Clock and reset
-  input  wire         clk_i,
-  input  wire         rst_i,
+  // User pins are unused in the behavioral model; they may share the same
+  // clock/reset connections as wb_clk_i and wb_rst_i during simulation.
+  input  wire         user_clk,
+  input  wire         user_rst,
+
+  // Common behavioral clock/reset for both direct/raw and Wishbone modes.
+  // Drive these even when using only the direct/raw interface.
+  input  wire         wb_clk_i,
+  input  wire         wb_rst_i,
 
   // Command interface
-  input  wire         i_cmd_valid,
+  input  wire         i_cmd_Valid,
   output wire         o_cmd_ready,
   input  wire [1:0]   i_mode,
   input  wire [4:0]   i_row_index,
   input  wire [4:0]   i_col_index,
   input  wire [7:0]   i_pwm_data,
   input  wire         i_compute_last,
-  input  wire         i_compute_all_columns,
+  input  wire         i_compute_all_column,
 
   // Configuration inputs
   input  wire [15:0]  i_target_set1,
@@ -73,7 +79,7 @@ module sky130_bmlabs_reram__cim32x32 (
   output wire         ScanOutCC,
   input  wire         TM,
 
-  // Analog-pad pins; route on met3 with a matching-or-wider 1.30 um NDR
+  // Analog-pad pins; use an NDR at least as wide as the current LEF pin access.
   inout  wire         Iref,           // 100 uA current reference
   inout  wire         Vcc_read,       // 0.3 V read rail
   inout  wire         Vcomp,          // 0.6 V comparator/reference bias
