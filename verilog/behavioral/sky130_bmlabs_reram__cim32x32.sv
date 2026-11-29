@@ -34,20 +34,23 @@ module sky130_bmlabs_reram__cim32x32 #(
   input  logic        interface_sel,
   input  logic        i_Levelsh_enable,
 
-  // Shared clock and reset.  The December-2026 top wrapper connects its
-  // user/Wishbone clock and reset to this common behavioral boundary.
-  input  logic        clk_i,
-  input  logic        rst_i,
+  // User clock/reset pins match the LEF boundary and are unused in this model.
+  input  logic        user_clk,
+  input  logic        user_rst,
+
+  // Both behavioral interfaces and the operation core use the Wishbone clock/reset.
+  input  logic        wb_clk_i,
+  input  logic        wb_rst_i,
 
   // Decoded command stream.
-  input  logic        i_cmd_valid,
+  input  logic        i_cmd_Valid,
   output wire         o_cmd_ready,
   input  logic [1:0]  i_mode,
   input  logic [4:0]  i_row_index,
   input  logic [4:0]  i_col_index,
   input  logic [7:0]  i_pwm_data,
   input  logic        i_compute_last,
-  input  logic        i_compute_all_columns,
+  input  logic        i_compute_all_column,
 
   // Configuration may be tied to constants or control registers.
   // Keep these values stable while o_busy is high.
@@ -209,10 +212,10 @@ module sky130_bmlabs_reram__cim32x32 #(
   // clear them immediately when ramp or reset becomes inactive.
   wire [31:0]  internal_stop_bit;
   assign #(ANALOG_STOP_DELAY, 0) internal_stop_bit =
-      (!rst_i && core_ramp) ? core_bl_addr : 32'b0;
+      (!wb_rst_i && core_ramp) ? core_bl_addr : 32'b0;
 
   assign direct_compute_pending = (compute_row_mask != 32'b0);
-  assign o_cmd_ready = !interface_sel && core_ready && !launch_pending && !rst_i;
+  assign o_cmd_ready = !interface_sel && core_ready && !launch_pending && !wb_rst_i;
   assign o_compute_pending = interface_sel ? wb_compute_pending :
                                              direct_compute_pending;
   assign o_busy = interface_sel ? wb_operation_active :
@@ -239,8 +242,8 @@ module sky130_bmlabs_reram__cim32x32 #(
       Bias_comp2 ^ Vcc_wl_read ^ Vcc_wl_set ^ Vbias ^ Vcc_wl_reset ^
       Vcc_set ^ VCC_SNEAK ^ dc_bias ^ core_tm_status;
 
-  always_ff @(posedge clk_i) begin
-    if (rst_i) begin
+  always_ff @(posedge wb_clk_i) begin
+    if (wb_rst_i) begin
       launch_pending        <= 1'b0;
       launch_mode           <= MODE_RESET;
       launch_row_mask       <= 32'b0;
@@ -272,14 +275,14 @@ module sky130_bmlabs_reram__cim32x32 #(
         end
       end
 
-      if (i_cmd_valid && o_cmd_ready) begin
+      if (i_cmd_Valid && o_cmd_ready) begin
         o_command_accepted <= 1'b1;
 
         if (i_mode == MODE_COMPUTE) begin
           compute_row_mask[i_row_index] <= 1'b1;
           compute_col_mask[i_col_index] <= 1'b1;
           compute_pwm[i_row_index]      <= i_pwm_data;
-          compute_full_row <= compute_full_row || i_compute_all_columns;
+          compute_full_row <= compute_full_row || i_compute_all_column;
 
           if (i_compute_last) begin
             launch_mode         <= MODE_COMPUTE;
@@ -290,7 +293,7 @@ module sky130_bmlabs_reram__cim32x32 #(
             launch_pwm          <= i_pwm_data;
             launch_previous_pwm <= previous_read_pwm;
             launch_full_row     <= compute_full_row ||
-                                   i_compute_all_columns;
+                                   i_compute_all_column;
             launch_pending      <= 1'b1;
 
             for (row = 0; row < 32; row = row + 1) begin
@@ -326,8 +329,8 @@ module sky130_bmlabs_reram__cim32x32 #(
   end
 
   sky130_bmlabs_reram__cim32x32_wb_adapter u_wb_adapter (
-    .clk_i                    (clk_i),
-    .rst_i                    (rst_i),
+    .clk_i                    (wb_clk_i),
+    .rst_i                    (wb_rst_i),
     .interface_sel            (interface_sel),
     .wbs_stb_i                (wbs_stb_i),
     .wbs_cyc_i                (wbs_cyc_i),
@@ -375,8 +378,8 @@ module sky130_bmlabs_reram__cim32x32 #(
     .COMPUTE_DELAY      (COMPUTE_DELAY),
     .INITIAL_CELL_LEVEL (INITIAL_CELL_LEVEL)
   ) u_raw_core (
-    .clk_i                    (clk_i),
-    .rst_i                    (rst_i),
+    .clk_i                    (wb_clk_i),
+    .rst_i                    (wb_rst_i),
     .i_start                  (interface_sel ? wb_core_start : launch_pending),
     .i_mode                   (interface_sel ? wb_core_mode : launch_mode),
     .i_row_addr               (interface_sel ? wb_core_row_mask : launch_row_mask),
