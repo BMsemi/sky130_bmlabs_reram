@@ -92,11 +92,12 @@ python3 scripts/check_views.py
 
 The check validates released-cell identities and interfaces, and checks the
 selectable cell's 62 port declarations / 281 expanded pins across the header,
-behavioral model, LEF and Liberty shell. It preserves the requested distinction:
-the supplied LEF declares analog/supply pins as INPUT, while Verilog and Liberty
-retain inout. The validator also compares GDS labels and pin geometry against
-the supplied LEF; it does not assume the former synthetic placement or X1
-geometry. Known physical discrepancies remain errors rather than being waived.
+behavioral model, LEF and Liberty shell. Analog, supply and ground directions
+and uses are checked consistently across the views. The validator also requires
+a macro-only `CLASS BLOCK` LEF with full li1-through-met3 obstructions and
+compares GDS labels and pin geometry against the supplied LEF. It does not
+assume the former synthetic placement or X1 geometry. Physical discrepancies
+remain errors rather than being waived.
 See [the current physical-view limitations](doc/RAW_INTERFACE.md#physical-views-and-open-validation-items).
 
 Refresh only the uncharacterized Liberty shell after a header change:

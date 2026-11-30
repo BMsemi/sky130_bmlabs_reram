@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Normalized the selectable CIM physical abstract against the released
+  `Neuromorphic_X1_wb.lef`: made it a macro-only LEF, added `CLASS BLOCK`,
+  renamed the local-interconnect obstruction from `li` to SKY130 `li1`, restored
+  the full met2 obstruction, and synchronized analog/power/ground directions
+  and USE classifications. Corrected the duplicated GDS dead-time label so bit 1
+  matches the LEF without changing geometry. Antenna-area properties remain
+  intentionally absent.
 - Aligned the selectable CIM header, uncharacterized Liberty shell, manifest and
   documentation with the supplied 281-pin LEF and updated behavioral model.
   Both behavioral interfaces use `wb_clk_i`/`wb_rst_i`; `user_clk`/`user_rst`

@@ -54,7 +54,7 @@ MET2_TRACK_ORIGIN = 0.23
 MET2_TRACK_PITCH = 0.46
 MET3_TRACK_ORIGIN = 0.34
 MET3_TRACK_PITCH = 0.68
-EXPECTED_OBSTRUCTION_LAYERS = ["li", "met1", "met2", "met3", "met4"]
+EXPECTED_OBSTRUCTION_LAYERS = ["li1", "met1", "met2", "met3", "met4"]
 
 EXPECTED_POWER_CONNECTIONS = {
     "VDDC1": "vccd1",
@@ -74,11 +74,19 @@ EXPECTED_RAW_ROUTING_CONSTRAINTS = {
     "analog_pad_connection_required": True,
     "geometry_source_view": "lef",
     "geometry_source_package": "BBGDS_LEF_29_11_26_Leo",
+    "macro_class": "BLOCK",
+    "macro_only_lef": True,
     "analog_route_width_rule": "at-least-selected-pin-access-width",
+    "analog_direction": "inout",
+    "analog_use": "ANALOG",
+    "power_direction": "inout",
+    "power_use": "POWER",
+    "ground_use": "GROUND",
+    "met2_obstruction_full_macro": True,
     "ordinary_digital_wire_count": 260,
     "scan_wire_count": 5,
     "obstruction_layers": [
-        "li",
+        "li1",
         "met1",
         "met2",
         "met3",
@@ -194,7 +202,7 @@ def lef_pin_details(text):
         pin = re.match(r"^\s*PIN\s+(\S+)\s*$", line)
         if pin:
             current = pin.group(1)
-            details[current] = {"direction": None, "shapes": []}
+            details[current] = {"direction": None, "use": None, "shapes": []}
             current_layer = None
             continue
         if current is None:
@@ -202,6 +210,10 @@ def lef_pin_details(text):
         direction = re.match(r"^\s*DIRECTION\s+(\S+)\s*;", line)
         if direction:
             details[current]["direction"] = direction.group(1).lower()
+            continue
+        use = re.match(r"^\s*USE\s+(\S+)\s*;", line)
+        if use:
+            details[current]["use"] = use.group(1).upper()
             continue
         layer = re.match(r"^\s*LAYER\s+(\S+)\s*;", line)
         if layer:
@@ -680,6 +692,22 @@ if len(raw_entries) == 1:
                 rf"^\s*FOREIGN\s+{re.escape(RAW_NAME)}\b", raw_lef_text, re.M
             ):
                 errors.append(f"{RAW_NAME} supplied LEF FOREIGN name mismatch")
+            if not re.search(
+                rf"^MACRO\s+{re.escape(RAW_NAME)}\s*$\n\s*CLASS\s+BLOCK\s*;",
+                raw_lef_text,
+                re.M,
+            ):
+                errors.append(f"{RAW_NAME} supplied LEF must declare CLASS BLOCK")
+            raw_macro_position = raw_lef_text.find(f"MACRO {RAW_NAME}")
+            raw_lef_prefix = raw_lef_text[:raw_macro_position]
+            if re.search(
+                r"^(?:LAYER|VIA|VIARULE|UNITS|MANUFACTURINGGRID|PROPERTYDEFINITIONS)\b",
+                raw_lef_prefix,
+                re.M,
+            ):
+                errors.append(
+                    f"{RAW_NAME} macro LEF must not embed SKY130 technology definitions"
+                )
             raw_size = re.search(
                 r"^\s*SIZE\s+([0-9.]+)\s+BY\s+([0-9.]+)\s*;",
                 raw_lef_text,
@@ -705,11 +733,7 @@ if len(raw_entries) == 1:
 
             if raw_header_directions is not None:
                 for pin, direction in raw_header_directions.items():
-                    # Supplied LEF keeps INPUT; Verilog/Liberty retain inout.
-                    lef_direction = (
-                        "input" if pin in RAW_ANALOG_PINS | RAW_POWER_PINS else direction
-                    )
-                    if raw_lef_details.get(pin, {}).get("direction") != lef_direction:
+                    if raw_lef_details.get(pin, {}).get("direction") != direction:
                         errors.append(
                             f"{RAW_NAME} supplied LEF direction mismatch for {pin}"
                         )
@@ -723,7 +747,21 @@ if len(raw_entries) == 1:
             obstructions = lef_obstructions(raw_lef_text)
             if [layer for layer, _ in obstructions] != EXPECTED_OBSTRUCTION_LAYERS:
                 errors.append(f"{RAW_NAME} supplied LEF obstruction layers are incomplete")
+            obstruction_map = dict(obstructions)
+            if obstruction_map.get("met2") != (0.0, 0.0, WIDTH, HEIGHT):
+                errors.append(f"{RAW_NAME} supplied LEF met2 obstruction must cover the macro")
             for pin, detail in raw_lef_details.items():
+                expected_use = (
+                    "GROUND" if pin == "VSS"
+                    else "POWER" if pin in RAW_POWER_PINS
+                    else "ANALOG" if pin in RAW_ANALOG_PINS
+                    else "SIGNAL"
+                )
+                if detail["use"] != expected_use:
+                    errors.append(
+                        f"{RAW_NAME} supplied LEF USE mismatch for {pin}: "
+                        f"expected {expected_use}, found {detail['use']}"
+                    )
                 if not detail["shapes"]:
                     errors.append(f"{RAW_NAME} supplied LEF pin {pin} has no shapes")
                 for layer, (x1, y1, x2, y2) in detail["shapes"]:
@@ -940,6 +978,6 @@ print(
 )
 print(f"PASS: {RAW_NAME} supplied pin geometry matches between LEF and GDS")
 print(
-    f"PASS: {RAW_NAME} analog/supply LEF INPUT directions are preserved; "
-    "Verilog/Liberty retain inout"
+    f"PASS: {RAW_NAME} analog and supply pins are inout consistently in "
+    "LEF, Verilog and Liberty"
 )

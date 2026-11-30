@@ -62,11 +62,9 @@ and `dc_bias`. Their electrical behavior is not simulated.
 
 The five supply pins remain optional Verilog `inout` under
 `USE_POWER_PINS`: `VDDC1`, `VDDC2`, `VDDA1`, `VDDA2` and `VSS`.
-The Liberty shell retains the same directions. The supplied LEF instead
-declares these sixteen pins as INPUT; this documented difference is preserved.
-Its four supply rails use USE SIGNAL and VSS uses USE ANALOG. Review those
-physical classifications with the macro owner before power-flow integration;
-the behavioral pin update does not change them.
+The LEF and Liberty shell retain the same directions. The eleven analog/bias
+pins use `USE ANALOG`, the four supply rails use `USE POWER`, and `VSS` uses
+`USE GROUND` in the LEF.
 
 The scan/test boundary remains `ScanInCC`, `ScanInDL`, `ScanInDR`,
 `ScanOutCC` and `TM`. See [POWER_PINS.md](POWER_PINS.md) and
@@ -88,26 +86,29 @@ port. Analog comparator/stop-edge accuracy requires separate verification.
 
 ## Physical views and open validation items
 
-The GDS/LEF were supplied in `BBGDS_LEF_29_11_26_Leo` on 29 November 2026,
-originally under `Neuromorphic_X1_wb`, and renamed to the current cell name.
-They replace the generated placeholders and retain a 1910 x 2010.14 um LEF
+The GDS/LEF originated in `BBGDS_LEF_29_11_26_Leo` on 29 November 2026,
+originally under `Neuromorphic_X1_wb`, and were renamed to the current cell
+name. The repository preserves the supplied pin rectangles, normalizes the LEF
+as a SKY130 macro-only abstract, and corrects the dead-time bit-1 GDS label.
+The views replace the generated placeholders and retain a 1910 x 2010.14 um
 boundary. Do not infer their placement or shape counts from the older X1-based
-generator. Use the supplied LEF as the physical access reference.
+generator. Use the checked-in LEF as the physical access reference.
 
-The supplied GDS has 280 unique pin labels: `i_tdc_dead_time[1]` is in the
-LEF and model but absent from the GDS labels. Both dead-time rectangles exist,
-but both carry the label `i_tdc_dead_time<0>` in the GDS. The rectangle at
-X=1858.02..1858.32 um corresponds to LEF bit 1 and needs its label reviewed.
-Using this package's datatype-16 pin shapes, the met2/met3 rectangle sets
-match the LEF; the remaining mismatch is the dead-time label assignment.
-The LEF uses `li` for its local-interconnect obstruction; consumers must
-review technology-layer mapping. These files remain outside the qualified
+The supplied GDS has 281 unique pin labels. The dead-time rectangle at
+X=1858.02..1858.32 um is labeled `i_tdc_dead_time<1>` and the rectangle at
+X=1854.28..1854.58 um is labeled `i_tdc_dead_time<0>`. Using this package's
+datatype-16 pin shapes, the met2/met3 pin labels and rectangle sets match the
+LEF.
+The macro-only LEF relies on the SKY130 PDK technology LEF and uses the SKY130
+`li1` name for its local-interconnect obstruction. It declares `CLASS BLOCK`
+and applies full-macro obstructions on `li1`, `met1`, `met2` and `met3`.
+These files remain outside the qualified
 signoff release, and Liberty characterization is still required.
 
-Run `python3 scripts/check_views.py` for current findings. It deliberately
-returns failure for unresolved GDS/LEF discrepancies. It no longer requires
+Run `python3 scripts/check_views.py` for current findings. It no longer requires
 synthetic PROVISIONAL markers or identical X1-reference geometry in the supplied
-physical views. It still requires the uncharacterized Liberty warning.
+physical views. It still requires exact GDS/LEF pin-label and geometry agreement
+and the uncharacterized Liberty warning.
 
 To refresh only the Liberty shell from the header:
 
