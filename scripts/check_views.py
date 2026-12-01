@@ -82,7 +82,7 @@ EXPECTED_RAW_ROUTING_CONSTRAINTS = {
     "power_direction": "inout",
     "power_use": "POWER",
     "ground_use": "GROUND",
-    "met2_obstruction_full_macro": True,
+    "met2_obstruction_rect_um": [0.0, 2.0, WIDTH, HEIGHT],
     "ordinary_digital_wire_count": 260,
     "scan_wire_count": 5,
     "obstruction_layers": [
@@ -748,8 +748,10 @@ if len(raw_entries) == 1:
             if [layer for layer, _ in obstructions] != EXPECTED_OBSTRUCTION_LAYERS:
                 errors.append(f"{RAW_NAME} supplied LEF obstruction layers are incomplete")
             obstruction_map = dict(obstructions)
-            if obstruction_map.get("met2") != (0.0, 0.0, WIDTH, HEIGHT):
-                errors.append(f"{RAW_NAME} supplied LEF met2 obstruction must cover the macro")
+            if obstruction_map.get("met2") != (0.0, 2.0, WIDTH, HEIGHT):
+                errors.append(
+                    f"{RAW_NAME} supplied LEF met2 obstruction must start at Y=2 um"
+                )
             for pin, detail in raw_lef_details.items():
                 expected_use = (
                     "GROUND" if pin == "VSS"

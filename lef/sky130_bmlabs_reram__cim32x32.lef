@@ -2888,7 +2888,7 @@ MACRO sky130_bmlabs_reram__cim32x32
     LAYER met1 ;
       RECT 0 0 1910 2010.14 ;
     LAYER met2 ;
-      RECT 0 0 1910 2010.14 ;
+      RECT 0 2 1910 2010.14 ;
     LAYER met3 ;
       RECT 0 0 1910 2010.14 ;
     LAYER met4 ;

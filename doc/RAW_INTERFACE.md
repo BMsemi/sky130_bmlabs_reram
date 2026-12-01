@@ -100,8 +100,9 @@ X=1854.28..1854.58 um is labeled `i_tdc_dead_time<0>`. Using this package's
 datatype-16 pin shapes, the met2/met3 pin labels and rectangle sets match the
 LEF.
 The macro-only LEF relies on the SKY130 PDK technology LEF and uses the SKY130
-`li1` name for its local-interconnect obstruction. It declares `CLASS BLOCK`
-and applies full-macro obstructions on `li1`, `met1`, `met2` and `met3`.
+`li1` name for its local-interconnect obstruction. It declares `CLASS BLOCK`,
+applies full-macro obstructions on `li1`, `met1` and `met3`, and applies the
+required met2 obstruction from Y=2 um to the macro top at Y=2010.14 um.
 These files remain outside the qualified
 signoff release, and Liberty characterization is still required.
 

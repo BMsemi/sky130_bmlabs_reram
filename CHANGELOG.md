@@ -5,7 +5,8 @@
 - Normalized the selectable CIM physical abstract against the released
   `Neuromorphic_X1_wb.lef`: made it a macro-only LEF, added `CLASS BLOCK`,
   renamed the local-interconnect obstruction from `li` to SKY130 `li1`, restored
-  the full met2 obstruction, and synchronized analog/power/ground directions
+  the required met2 obstruction from Y=2 um to the macro top, and synchronized
+  analog/power/ground directions
   and USE classifications. Corrected the duplicated GDS dead-time label so bit 1
   matches the LEF without changing geometry. Antenna-area properties remain
   intentionally absent.
