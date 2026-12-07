@@ -2882,6 +2882,14 @@ MACRO sky130_bmlabs_reram__cim32x32
         RECT 1861.76 0 1862.06 2.91 ;
     END
   END i_result_ready
+  PIN Vbias_res
+    DIRECTION INOUT ;
+    USE ANALOG ;
+    PORT
+      LAYER met3 ;
+        RECT 216.895 1858.245 1692.84 1860.245 ;
+    END
+  END Vbias_res
   OBS
     LAYER li1 ;
       RECT 0 0 1910 2010.14 ;
