@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Synchronized the selectable CIM's Verilog, Liberty, testbenches, manifest and
+  documentation with the 7 December 2026 black-box views. The new met3 bias
+  pin `Vbias_res` brings the interface to 282 pins. The validator now handles
+  GDS streams with zero padding after ENDLIB.
+
 - Normalized the selectable CIM physical abstract against the released
   `Neuromorphic_X1_wb.lef`: made it a macro-only LEF, added `CLASS BLOCK`,
   renamed the local-interconnect obstruction from `li` to SKY130 `li1`, restored

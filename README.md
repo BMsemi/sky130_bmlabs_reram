@@ -26,9 +26,9 @@ consumes the IP.
 `sky130_bmlabs_reram__nvm32x32wb` have complete, cross-checked
 GDS/LEF/Liberty/Verilog releases in this repository. The selectable-interface
 cell has a behavioral model, testbenches and a matching Verilog header with
-281 expanded pins (276 non-power wires plus five optional supply pins).
-Its GDS/LEF come from the supplied 29 November 2026 black-box package; they
-replace the earlier generated physical placeholders. The Liberty file remains
+282 expanded pins (277 non-power wires plus five optional supply pins).
+Its GDS/LEF come from the supplied 7 December 2026 black-box package
+and include the external analog bias pin `Vbias_res`. The Liberty file remains
 an uncharacterized interface shell with `dont_use : true`. Physical validation
 is still pending; these views are not a qualified signoff/tapeout release. See
 [RAW_INTERFACE.md](doc/RAW_INTERFACE.md) and [IP_CATALOG.md](doc/IP_CATALOG.md).
@@ -47,7 +47,7 @@ ignored by the behavioral model. For simulation, connect them to the same
 clock and reset as `wb_clk_i` and `wb_rst_i`, respectively.
 
 Use the exact, case-sensitive names `i_cmd_Valid` and
-`i_compute_all_column`. The eleven analog/bias pins and five optional supply
+`i_compute_all_column`. The twelve analog/bias pins and five optional supply
 pins retain their Verilog `inout` declarations. See
 [the connection example and migration table](doc/RAW_INTERFACE.md).
 
@@ -91,7 +91,7 @@ python3 scripts/check_views.py
 ```
 
 The check validates released-cell identities and interfaces, and checks the
-selectable cell's 62 port declarations / 281 expanded pins across the header,
+selectable cell's 63 port declarations / 282 expanded pins across the header,
 behavioral model, LEF and Liberty shell. Analog, supply and ground directions
 and uses are checked consistently across the views. The validator also requires
 a macro-only `CLASS BLOCK` LEF with full li1-through-met3 obstructions and

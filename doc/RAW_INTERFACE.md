@@ -7,11 +7,11 @@ are drained. Both interfaces share the modeled 32x32 array and operation core.
 
 ## External boundary
 
-The model and header have 62 port declarations when `USE_POWER_PINS` is
-enabled: 276 non-power wires plus five supply pins, or 281 expanded pins.
-Without that define they expose 57 declarations / 276 wires.
-The LEF always lists all 281 pins. There are 260 ordinary digital wires,
-five scan/test wires, eleven analog/bias pins and five supplies.
+With `USE_POWER_PINS` enabled, the model and header have 63 port declarations
+and 282 expanded pins, including five supply pins. Without that define they
+expose 58 declarations and 277 wires. The LEF lists all 282 pins. There are
+260 ordinary digital wires, five scan/test wires, twelve analog/bias pins and
+five supplies.
 
 | Previous name | Current name |
 |---|---|
@@ -21,9 +21,8 @@ five scan/test wires, eleven analog/bias pins and five supplies.
 | `i_compute_all_columns` | `i_compute_all_column` |
 | Not present | `user_clk`, `user_rst` (unused in the behavioral model) |
 
-Named-port connections are case-sensitive. Bus widths and bit indices have
-not changed. In particular, `i_tdc_dead_time[1:0]` is complete in both the
-LEF and behavioral model; the separate GDS label discrepancy is listed below.
+Named-port connections are case-sensitive. The LEF, GDS, header and
+behavioral model expose both bits of `i_tdc_dead_time[1:0]`.
 
 ## Clock and reset connections
 
@@ -55,14 +54,15 @@ implementation handles independent clocks or resets.
 
 ## Analog, supply and scan pins
 
-The eleven analog/bias pins remain Verilog `inout`:
-`Iref`, `Vcc_read`, `Vcomp`, `Bias_comp2`, `Vcc_wl_read`,
-`Vcc_wl_set`, `Vbias`, `Vcc_wl_reset`, `Vcc_set`, `VCC_SNEAK`
-and `dc_bias`. Their electrical behavior is not simulated.
+The header and behavioral model declare all twelve analog/bias pins as
+`inout`. The pins are `Iref`, `Vcc_read`, `Vcomp`, `Bias_comp2`,
+`Vcc_wl_read`, `Vcc_wl_set`, `Vbias`, `Vbias_res`, `Vcc_wl_reset`,
+`Vcc_set`, `VCC_SNEAK` and `dc_bias`. Their electrical behavior is
+outside the digital model.
 
 The five supply pins remain optional Verilog `inout` under
 `USE_POWER_PINS`: `VDDC1`, `VDDC2`, `VDDA1`, `VDDA2` and `VSS`.
-The LEF and Liberty shell retain the same directions. The eleven analog/bias
+The LEF and Liberty shell retain the same directions. The twelve analog/bias
 pins use `USE ANALOG`, the four supply rails use `USE POWER`, and `VSS` uses
 `USE GROUND` in the LEF.
 
@@ -74,7 +74,7 @@ The scan/test boundary remains `ScanInCC`, `ScanInDL`, `ScanInDR`,
 
 - `verilog/behavioral/sky130_bmlabs_reram__cim32x32.sv`: functional model.
 - `verilog/vh/sky130_bmlabs_reram__cim32x32.vh`: matching interface-only header.
-- `lef/sky130_bmlabs_reram__cim32x32.lef`: supplied 281-pin physical abstract.
+- `lef/sky130_bmlabs_reram__cim32x32.lef`: supplied 282-pin physical abstract.
 - `gds/sky130_bmlabs_reram__cim32x32.gds`: supplied black-box stream.
 - `lib/sky130_bmlabs_reram__cim32x32.lib`: uncharacterized interface shell,
   with no timing arcs and `dont_use : true`.
@@ -86,15 +86,13 @@ port. Analog comparator/stop-edge accuracy requires separate verification.
 
 ## Physical views and open validation items
 
-The GDS/LEF originated in `BBGDS_LEF_29_11_26_Leo` on 29 November 2026,
-originally under `Neuromorphic_X1_wb`, and were renamed to the current cell
-name. The repository preserves the supplied pin rectangles, normalizes the LEF
-as a SKY130 macro-only abstract, and corrects the dead-time bit-1 GDS label.
-The views replace the generated placeholders and retain a 1910 x 2010.14 um
-boundary. Do not infer their placement or shape counts from the older X1-based
-generator. Use the checked-in LEF as the physical access reference.
+The GDS/LEF come from `DECEMBER_2026_07`, supplied on 7 December 2026
+as `Neuromorphic_X1_wb` and renamed to the library cell name. The GDS has
+a full-macro `prBoundary` on layer/datatype 235/4 over 1910 x 2010.14 um.
+The new `Vbias_res` pin has a 2 um-wide met3 access. Use the checked-in
+LEF as the physical access reference.
 
-The supplied GDS has 281 unique pin labels. The dead-time rectangle at
+The GDS has 282 unique pin labels. The dead-time rectangle at
 X=1858.02..1858.32 um is labeled `i_tdc_dead_time<1>` and the rectangle at
 X=1854.28..1854.58 um is labeled `i_tdc_dead_time<0>`. Using this package's
 datatype-16 pin shapes, the met2/met3 pin labels and rectangle sets match the
@@ -130,7 +128,5 @@ test clock and hold `user_rst` high while operations proceed on
 
 ## Before physical release
 
-Resolve the GDS dead-time label assignment, confirm physical clock/reset semantics and
-supply classifications, characterize matching Liberty, and complete the
-required timing and chip-level DRC/LVS checks. Behavioral regression success
-does not qualify the physical macro for tapeout.
+Confirm the physical clock/reset semantics, characterize matching Liberty, and
+complete the required timing and chip-level DRC/LVS checks before tapeout.

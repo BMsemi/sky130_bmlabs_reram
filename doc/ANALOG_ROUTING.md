@@ -16,6 +16,7 @@ analog nets together.
 | `Vcc_wl_read` | 0.7 V wordline read rail |
 | `Vcc_wl_set` | 1.8 V wordline set rail |
 | `Vbias` | 1.8 V analog bias |
+| `Vbias_res` | Externally driven analog bias. Use the macro-owner-approved value. |
 | `Vcc_wl_reset` | 2.6 V wordline reset rail |
 | `Vcc_set` | 3.3 V array set rail |
 | `VCC_SNEAK` | Externally driven sneak-path analog rail; use the macro-owner-approved value |
@@ -28,9 +29,9 @@ substitutes for `VDDC1`, `VDDC2`, `VDDA1`, `VDDA2` or `VSS`.
 ## Pin and route geometry
 
 The selectable-interface `sky130_bmlabs_reram__cim32x32` now uses the
-supplied 29 November 2026 black-box GDS/LEF. Read the current LEF for each pin's
-layer, width and access rectangles; the earlier generated X1-reference shape
-counts and synthetic `VCC_SNEAK` placement no longer describe this package.
+supplied 7 December 2026 black-box GDS/LEF. Read the current LEF for each
+pin's layer, width and access rectangles. The `Vbias_res` access is 2 um wide
+on met3.
 The chip-level route from each pin to its analog pad must use an NDR at
 least as wide as the selected macro access; wider routing may be used when
 current, IR-drop or noise analysis requires it. Do not allow the detailed
@@ -64,5 +65,4 @@ Before signoff, verify that:
 3. all routes and via arrays pass DRC and extraction;
 4. voltage drop, current capacity, coupling noise and startup sequencing meet
    the macro-owner limits; and
-5. the supplied black-box views' open dead-time label and supply-classification
-   issues are resolved and the final physical views are approved for signoff.
+5. the final physical views are approved for signoff.

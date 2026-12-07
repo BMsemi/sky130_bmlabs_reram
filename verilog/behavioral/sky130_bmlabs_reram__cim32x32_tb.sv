@@ -167,6 +167,7 @@ module sky130_bmlabs_reram__cim32x32_tb;
     .Vbias                      (Vbias),
     .Vcc_wl_reset               (Vcc_wl_reset),
     .Vcc_set                    (Vcc_set),
+    .Vbias_res                  (),
     .VCC_SNEAK                  (),
     .dc_bias                    (dc_bias)
   );

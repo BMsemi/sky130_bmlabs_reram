@@ -32,14 +32,13 @@ ANALOG_PIN_ORDER = (
     "Vcc_wl_read",
     "Vcc_wl_set",
     "Vbias",
+    "Vbias_res",
     "Vcc_wl_reset",
     "Vcc_set",
     "dc_bias",
-    # VCC_SNEAK is raw-X2-only and therefore has no X1 reference rectangle.
     "VCC_SNEAK",
 )
 ANALOG_PINS = set(ANALOG_PIN_ORDER)
-REFERENCE_ANALOG_PINS = ANALOG_PINS - {"VCC_SNEAK"}
 SCAN_PIN_ORDER = ("ScanInCC", "ScanInDL", "ScanInDR", "ScanOutCC", "TM")
 SCAN_PINS = set(SCAN_PIN_ORDER)
 PROVISIONAL = "PROVISIONAL - NOT FOR LVS, TIMING SIGNOFF, FABRICATION OR TAPEOUT"
@@ -75,11 +74,13 @@ EXPECTED_ANALOG_SHAPE_COUNTS = {
     "dc_bias": 1,
 }
 
-# The X1 reference has no VCC_SNEAK pin. Keep its existing provisional X2
-# met3 access until a qualified X2 physical view supplies authoritative data.
+# These X2-only pins use provisional met3 edge accesses in the legacy
+# generator. The December black-box LEF supplies the actual pin rectangles.
 RAW_ONLY_ANALOG_SHAPES = {
     "VCC_SNEAK": ("met3", (0.0, 1835.69, 20.0, 1836.99)),
+    "Vbias_res": ("met3", (0.0, 1858.245, 20.0, 1860.245)),
 }
+REFERENCE_ANALOG_PINS = ANALOG_PINS - RAW_ONLY_ANALOG_SHAPES.keys()
 
 # Two scan pins are already on the bottom and retain their exact rectangles.
 # The remaining scan pins are allocated to free bottom tracks after ordinary
@@ -559,8 +560,8 @@ def main():
             )
     ports = module_ports()
     names = [name for name, _direction in ports]
-    if len(names) != 281 or len(set(names)) != 281:
-        raise RuntimeError(f"expected 281 unique expanded pins, found {len(set(names))}")
+    if len(names) != 282 or len(set(names)) != 282:
+        raise RuntimeError(f"expected 282 unique expanded pins, found {len(set(names))}")
     if not POWER_PINS.issubset(names):
         raise RuntimeError("the expected reference-derived power pins are missing")
     if args.liberty_only:

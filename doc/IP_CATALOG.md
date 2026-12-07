@@ -7,8 +7,8 @@
 | X1 | `sky130_bmlabs_reram__nvm32x32wb` | non-volatile program/read | Wishbone | Physical release available |
 
 The names describe capability and interface, not the consuming project.
-The selectable-interface macro has 281 LEF pins and a matching behavioral/header
-interface. Its supplied GDS labels both dead-time pin rectangles as bit 0,
-leaving bit 1 unlabeled; its Liberty shell is not characterized. It is not a
-signoff hard macro. See [RAW_INTERFACE.md](RAW_INTERFACE.md) for current names,
-shared behavioral clock/reset wiring and the physical release gate.
+The selectable-interface macro has 282 pins across its physical and logical
+views, including the external bias pin `Vbias_res`. Liberty characterization
+and physical signoff are pending. See [RAW_INTERFACE.md](RAW_INTERFACE.md)
+for current names, shared behavioral clock/reset wiring and the physical release
+gate.

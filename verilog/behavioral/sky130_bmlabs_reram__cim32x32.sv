@@ -109,6 +109,7 @@ module sky130_bmlabs_reram__cim32x32 #(
   inout  wire         Vcc_wl_read,
   inout  wire         Vcc_wl_set,
   inout  wire         Vbias,
+  inout  wire         Vbias_res,
   inout  wire         Vcc_wl_reset,
   inout  wire         Vcc_set,
   inout  wire         VCC_SNEAK,
@@ -245,7 +246,7 @@ module sky130_bmlabs_reram__cim32x32 #(
   assign ScanOutCC = ScanInCC;
   wire unused_reference_boundary_inputs = ScanInDR ^ Iref ^ Vcc_read ^ Vcomp ^
       Bias_comp2 ^ Vcc_wl_read ^ Vcc_wl_set ^ Vbias ^ Vcc_wl_reset ^
-      Vcc_set ^ VCC_SNEAK ^ dc_bias ^ core_tm_status;
+      Vbias_res ^ Vcc_set ^ VCC_SNEAK ^ dc_bias ^ core_tm_status;
 
   always_ff @(posedge wb_clk_i) begin
     if (wb_rst_i) begin

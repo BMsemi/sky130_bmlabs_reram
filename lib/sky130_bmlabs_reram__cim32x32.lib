@@ -1327,6 +1327,9 @@ library (sky130_bmlabs_reram__cim32x32) {
     pin (Vbias) {
       direction : inout;
     }
+    pin (Vbias_res) {
+      direction : inout;
+    }
     pin (Vcc_wl_reset) {
       direction : inout;
     }

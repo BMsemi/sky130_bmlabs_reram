@@ -78,17 +78,17 @@
       "product": "Neuromorphic X2",
       "interface": "selectable-raw-signals-or-wishbone32",
       "status": "provisional-integration-only-awaiting-signoff-views",
-      "interface_ports": 62,
-      "interface_wires": 281,
-      "functional_ports": 57,
-      "functional_wires": 276,
+      "interface_ports": 63,
+      "interface_wires": 282,
+      "functional_ports": 58,
+      "functional_wires": 277,
       "reference_scan_ports": 5,
-      "reference_analog_ports": 11,
+      "reference_analog_ports": 12,
       "optional_power_ports": 5,
       "physical_routing_constraints": {
         "analog_pad_connection_required": true,
         "geometry_source_view": "lef",
-        "geometry_source_package": "BBGDS_LEF_29_11_26_Leo",
+        "geometry_source_package": "DECEMBER_2026_07",
         "macro_class": "BLOCK",
         "macro_only_lef": true,
         "analog_route_width_rule": "at-least-selected-pin-access-width",
@@ -150,13 +150,12 @@
         }
       },
       "physical_view_source": {
-        "package": "BBGDS_LEF_29_11_26_Leo",
-        "date": "2026-11-29",
+        "package": "DECEMBER_2026_07",
+        "date": "2026-12-07",
         "type": "supplied-black-box",
         "known_issues": [
-          "GDS pin label i_tdc_dead_time[1] missing",
-          "Both dead-time GDS rectangles are labeled i_tdc_dead_time[0]; pin rectangle sets match LEF",
-          "LEF analog/supply INPUT directions and supply USE classifications retained"
+          "Liberty shell is uncharacterized",
+          "Physical signoff is pending"
         ]
       }
     }

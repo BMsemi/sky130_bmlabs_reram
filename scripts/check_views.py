@@ -19,13 +19,13 @@ LEGACY_NAME_PATTERNS = {
 WIDTH = 1910.0
 HEIGHT = 2010.14
 PIN_COUNT = 128
-RAW_PORT_COUNT = 62
-RAW_WIRE_COUNT = 281
-RAW_FUNCTIONAL_PORT_COUNT = 57
-RAW_FUNCTIONAL_WIRE_COUNT = 276
-RAW_BEHAVIORAL_PORT_COUNT = 62
+RAW_PORT_COUNT = 63
+RAW_WIRE_COUNT = 282
+RAW_FUNCTIONAL_PORT_COUNT = 58
+RAW_FUNCTIONAL_WIRE_COUNT = 277
+RAW_BEHAVIORAL_PORT_COUNT = 63
 RAW_SCAN_PORT_COUNT = 5
-RAW_ANALOG_PORT_COUNT = 11
+RAW_ANALOG_PORT_COUNT = 12
 RAW_ORDINARY_DIGITAL_WIRE_COUNT = 260
 RAW_WISHBONE_WIRE_COUNT = 104
 RAW_POWER_PINS = {"VDDC1", "VDDC2", "VDDA1", "VDDA2", "VSS"}
@@ -42,12 +42,12 @@ REFERENCE_ANALOG_PINS = {
     "Vcc_set",
     "dc_bias",
 }
-RAW_ANALOG_PINS = REFERENCE_ANALOG_PINS | {"VCC_SNEAK"}
+RAW_ANALOG_PINS = REFERENCE_ANALOG_PINS | {"VCC_SNEAK", "Vbias_res"}
 RAW_STATUS = "provisional-integration-only-awaiting-signoff-views"
 MET2_GDS_LAYER = 69
 MET3_GDS_LAYER = 70
 PIN_GDS_DATATYPE = 20
-# The supplied 29 November black-box package uses datatype 16 pin shapes.
+# The supplied black-box GDS uses datatype 16 pin shapes.
 RAW_PIN_GDS_DATATYPE = 16
 LABEL_GDS_TEXTTYPE = 5
 MET2_TRACK_ORIGIN = 0.23
@@ -73,7 +73,7 @@ EXPECTED_POWER_VOLTAGE = {
 EXPECTED_RAW_ROUTING_CONSTRAINTS = {
     "analog_pad_connection_required": True,
     "geometry_source_view": "lef",
-    "geometry_source_package": "BBGDS_LEF_29_11_26_Leo",
+    "geometry_source_package": "DECEMBER_2026_07",
     "macro_class": "BLOCK",
     "macro_only_lef": True,
     "analog_route_width_rule": "at-least-selected-pin-access-width",
@@ -309,42 +309,47 @@ def validate_no_cross_net_pin_overlaps(errors, view_name, pin_details):
                 )
 
 
-def read_gds(path):
+def gds_records(path):
     data = path.read_bytes()
     offset = 0
-    structures = []
-    labels = set()
     while offset < len(data):
         if offset + 4 > len(data):
             raise ValueError(f"truncated GDS record at byte {offset}")
         length = int.from_bytes(data[offset : offset + 2], "big")
-        if length < 4 or offset + length > len(data):
+        end = offset + length
+        if length < 4 or end > len(data):
             raise ValueError(f"invalid GDS record at byte {offset}")
         record_type = data[offset + 2]
-        payload = data[offset + 4 : offset + length].rstrip(b"\0")
+        if record_type == 4:  # ENDLIB may be followed by stream padding.
+            if length != 4 or data[end:].strip(b"\0"):
+                raise ValueError(f"invalid GDS ENDLIB or padding at byte {offset}")
+            return
+        yield record_type, data[offset + 4 : end]
+        offset = end
+    raise ValueError("missing GDS ENDLIB")
+
+
+def read_gds(path):
+    structures = []
+    labels = set()
+    for record_type, payload in gds_records(path):
         if record_type in {6, 25}:
-            value = payload.decode("ascii", errors="replace")
+            value = payload.rstrip(b"\0").decode("ascii", errors="replace")
             if record_type == 6:
                 structures.append(value)
             else:
                 value = re.sub(r"<([0-9]+)>$", r"[\1]", value)
                 labels.add(value)
-        offset += length
     return structures, labels
 
 
 def gds_rectangles(path, wanted_layer, wanted_datatype):
-    data = path.read_bytes()
-    offset = 0
     active = False
     layer = None
     datatype = None
     coordinates = []
     rectangles = set()
-    while offset < len(data):
-        length = int.from_bytes(data[offset : offset + 2], "big")
-        record_type = data[offset + 2]
-        payload = data[offset + 4 : offset + length]
+    for record_type, payload in gds_records(path):
         if record_type == 8:
             active = True
             layer = None
@@ -366,22 +371,16 @@ def gds_rectangles(path, wanted_layer, wanted_datatype):
                 ys = [point[1] for point in coordinates]
                 rectangles.add((min(xs), min(ys), max(xs), max(ys)))
             active = False
-        offset += length
     return rectangles
 
 
 def gds_labeled_rectangles(
     path, wanted_layer, wanted_datatype, wanted_texttype
 ):
-    data = path.read_bytes()
-    offset = 0
     active = None
     rectangles = []
     labels = []
-    while offset < len(data):
-        length = int.from_bytes(data[offset : offset + 2], "big")
-        record_type = data[offset + 2]
-        payload = data[offset + 4 : offset + length]
+    for record_type, payload in gds_records(path):
         if record_type in {8, 12}:
             active = {
                 "type": record_type,
@@ -419,7 +418,6 @@ def gds_labeled_rectangles(
             ):
                 labels.append((active["text"], active["coordinates"][0]))
             active = None
-        offset += length
 
     result = {}
     for name, (x, y) in labels:

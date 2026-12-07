@@ -87,6 +87,7 @@ module sky130_bmlabs_reram__cim32x32 (
   inout  wire         Vcc_wl_read,    // 0.7 V wordline read rail
   inout  wire         Vcc_wl_set,     // 1.8 V wordline set rail
   inout  wire         Vbias,          // 1.8 V analog bias
+  inout  wire         Vbias_res,      // External analog bias
   inout  wire         Vcc_wl_reset,   // 2.6 V wordline reset rail
   inout  wire         Vcc_set,        // 3.3 V array set rail
   inout  wire         VCC_SNEAK,      // external analog sneak-path supply/bias
