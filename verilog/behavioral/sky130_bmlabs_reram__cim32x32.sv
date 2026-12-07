@@ -109,7 +109,7 @@ module sky130_bmlabs_reram__cim32x32 #(
   inout  wire         Vcc_wl_read,
   inout  wire         Vcc_wl_set,
   inout  wire         Vbias,
-  inout  wire         Vbias_res,
+  inout  wire         Vbias_res,      // 2.5 V nominal bias for the level-shifter pull-up during shutdown
   inout  wire         Vcc_wl_reset,
   inout  wire         Vcc_set,
   inout  wire         VCC_SNEAK,

@@ -58,7 +58,8 @@ The header and behavioral model declare all twelve analog/bias pins as
 `inout`. The pins are `Iref`, `Vcc_read`, `Vcomp`, `Bias_comp2`,
 `Vcc_wl_read`, `Vcc_wl_set`, `Vbias`, `Vbias_res`, `Vcc_wl_reset`,
 `Vcc_set`, `VCC_SNEAK` and `dc_bias`. Their electrical behavior is
-outside the digital model.
+outside the digital model. `Vbias_res` is a 2.5 V nominal analog bias that
+controls the level-shifter pull-up for shutdown.
 
 The five supply pins remain optional Verilog `inout` under
 `USE_POWER_PINS`: `VDDC1`, `VDDC2`, `VDDA1`, `VDDA2` and `VSS`.

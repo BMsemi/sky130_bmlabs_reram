@@ -16,7 +16,7 @@ analog nets together.
 | `Vcc_wl_read` | 0.7 V wordline read rail |
 | `Vcc_wl_set` | 1.8 V wordline set rail |
 | `Vbias` | 1.8 V analog bias |
-| `Vbias_res` | Externally driven analog bias. Use the macro-owner-approved value. |
+| `Vbias_res` | 2.5 V nominal analog bias. Controls the level-shifter pull-up for shutdown. |
 | `Vcc_wl_reset` | 2.6 V wordline reset rail |
 | `Vcc_set` | 3.3 V array set rail |
 | `VCC_SNEAK` | Externally driven sneak-path analog rail; use the macro-owner-approved value |
