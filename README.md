@@ -94,7 +94,9 @@ The check validates released-cell identities and interfaces, and checks the
 selectable cell's 63 port declarations / 282 expanded pins across the header,
 behavioral model, LEF and Liberty shell. Analog, supply and ground directions
 and uses are checked consistently across the views. The validator also requires
-a macro-only `CLASS BLOCK` LEF with full li1-through-met3 obstructions and
+a macro-only `CLASS BLOCK` LEF with full-macro obstructions on `li1`, `met1`,
+and `met3`. The `met2` obstruction starts at Y = 2 µm and extends to the top
+of the macro. The LEF also includes a local `met4` obstruction. The validator
 compares GDS labels and pin geometry against the supplied LEF. It does not
 assume the former synthetic placement or X1 geometry. Physical discrepancies
 remain errors rather than being waived.
