@@ -14,7 +14,7 @@ module sky130_bmlabs_reram__cim32x32_dual_if_tb;
   always #5 clk_i = ~clk_i;
 
   logic interface_sel = 1'b0;
-  logic i_Levelsh_enable = 1'b0;
+  logic i_Levelsh_enable = 1'b1;
 
   logic       i_cmd_valid = 1'b0;
   wire        o_cmd_ready;

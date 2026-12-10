@@ -15,6 +15,7 @@ module sky130_bmlabs_reram__cim32x32 (
 
   // Interface ownership and level-shifter control
   input  wire         interface_sel,
+  // Active-high level-shifter enable.
   input  wire         i_Levelsh_enable,
 
   // User pins are unused in the behavioral model; they may share the same

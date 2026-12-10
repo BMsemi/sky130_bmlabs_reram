@@ -32,6 +32,7 @@ module sky130_bmlabs_reram__cim32x32 #(
 
   // Interface ownership and level-shifter control.
   input  logic        interface_sel,
+  // Active-high level-shifter enable.
   input  logic        i_Levelsh_enable,
 
   // User clock/reset pins match the LEF boundary and are unused in this model.

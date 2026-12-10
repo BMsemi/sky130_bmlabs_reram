@@ -46,6 +46,9 @@ The `user_clk` and `user_rst` inputs are present to match the LEF but are
 ignored by the behavioral model. For simulation, connect them to the same
 clock and reset as `wb_clk_i` and `wb_rst_i`, respectively.
 
+The level-shifter control is active-high. Drive `i_Levelsh_enable` to `1` to
+enable the level shifters in direct mode, or to `0` to disable them.
+
 Use the exact, case-sensitive names `i_cmd_Valid` and
 `i_compute_all_column`. The twelve analog/bias pins and five optional supply
 pins retain their Verilog `inout` declarations. See

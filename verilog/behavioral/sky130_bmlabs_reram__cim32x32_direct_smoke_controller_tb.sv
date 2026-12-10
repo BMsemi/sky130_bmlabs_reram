@@ -128,6 +128,8 @@ module sky130_bmlabs_reram__cim32x32_direct_smoke_controller_tb;
                  failure_code_o, state_o);
         if (interface_sel !== 1'b0)
           $fatal(1, "direct/raw interface was not selected");
+        if (cim_i_Levelsh_enable !== 1'b1)
+          $fatal(1, "smoke controller must enable the level shifters");
         if ((accepted_count_o != 2) || (result_count_o != 2))
           $fatal(1, "unexpected transaction counts: accepted=%0d results=%0d",
                  accepted_count_o, result_count_o);

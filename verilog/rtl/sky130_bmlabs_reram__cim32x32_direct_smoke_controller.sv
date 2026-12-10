@@ -35,9 +35,8 @@ module sky130_bmlabs_reram__cim32x32_direct_smoke_controller #(
   parameter logic [9:0]  COUNTER_VALUE = 10'd5,
   parameter logic [6:0]  TDC_TIME_OUT = 7'd62,
   parameter logic [1:0]  TDC_DEAD_TIME = 2'd2,
-  // Referenced RTL: 0 enables and 1 disables the level shifters. Hardware
-  // therefore defaults to enabled; override only if the integration requires it.
-  parameter logic        LEVELSH_CONTROL = 1'b0,
+  // Default to an enabled level shifter for the smoke test. The control is active-high.
+  parameter logic        LEVELSH_CONTROL = 1'b1,
   parameter integer      TIMEOUT_CYCLES = 1_000_000
 )(
   input  wire         clk_i,

@@ -43,6 +43,7 @@ sky130_bmlabs_reram__cim32x32 u_cim (
     .wb_clk_i             (clk),
     .wb_rst_i             (rst),
     .interface_sel        (interface_sel),
+    .i_Levelsh_enable     (levelsh_enable),
     .i_cmd_Valid          (cmd_valid),
     .i_compute_all_column (compute_all_columns)
     // ... remaining named connections
@@ -51,6 +52,15 @@ sky130_bmlabs_reram__cim32x32 u_cim (
 
 This describes the behavioral model. It does not establish how the physical
 implementation handles independent clocks or resets.
+
+## Level-shifter control
+
+The macro's level-shifter control is active-high. `1` enables the level
+shifters and `0` disables them. In direct mode, drive `i_Levelsh_enable`
+with the desired value. In Wishbone mode, bit 27 of the third configuration
+packet sets the control. The Wishbone register resets to `0` (disabled).
+The behavioral model exposes the control pin and simulates digital
+transactions independently of the analog level shifters.
 
 ## Analog, supply and scan pins
 
